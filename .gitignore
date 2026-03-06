@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+
+# SwiftPM
+.build/
+
+# User settings
+*.xcuserdata
+*.xcuserstate
+xcuserdata/
