@@ -6,14 +6,39 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DC0C677E2F5BC838001E5BD4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC0C67782F5BC838001E5BD4 /* Preview Assets.xcassets */; };
+		DC0C677F2F5BC838001E5BD4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC0C677A2F5BC838001E5BD4 /* Assets.xcassets */; };
+		DC0C67812F5BC838001E5BD4 /* CurrencyRatesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0C677C2F5BC838001E5BD4 /* CurrencyRatesApp.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		DC0C67672F5B9591001E5BD4 /* CurrencyRates.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CurrencyRates.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC0C67782F5BC838001E5BD4 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		DC0C677A2F5BC838001E5BD4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DC0C677C2F5BC838001E5BD4 /* CurrencyRatesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyRatesApp.swift; sourceTree = "<group>"; };
+		DC0C678C2F5CAE45001E5BD4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		DC0C67692F5B9591001E5BD4 /* CurrencyRates */ = {
+		DC0C67822F5BCA72001E5BD4 /* Views */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = CurrencyRates;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DC0C67852F5BCAC0001E5BD4 /* ViewModels */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		DC0C67862F5BCACE001E5BD4 /* Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DC0C67882F5CAD20001E5BD4 /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +57,7 @@
 		DC0C675E2F5B9591001E5BD4 = {
 			isa = PBXGroup;
 			children = (
-				DC0C67692F5B9591001E5BD4 /* CurrencyRates */,
+				DC0C677D2F5BC838001E5BD4 /* CurrencyRates */,
 				DC0C67682F5B9591001E5BD4 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,6 +68,29 @@
 				DC0C67672F5B9591001E5BD4 /* CurrencyRates.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		DC0C67792F5BC838001E5BD4 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				DC0C67782F5BC838001E5BD4 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		DC0C677D2F5BC838001E5BD4 /* CurrencyRates */ = {
+			isa = PBXGroup;
+			children = (
+				DC0C678C2F5CAE45001E5BD4 /* Info.plist */,
+				DC0C67862F5BCACE001E5BD4 /* Models */,
+				DC0C67852F5BCAC0001E5BD4 /* ViewModels */,
+				DC0C67792F5BC838001E5BD4 /* Preview Content */,
+				DC0C67822F5BCA72001E5BD4 /* Views */,
+				DC0C67882F5CAD20001E5BD4 /* Resources */,
+				DC0C677A2F5BC838001E5BD4 /* Assets.xcassets */,
+				DC0C677C2F5BC838001E5BD4 /* CurrencyRatesApp.swift */,
+			);
+			path = CurrencyRates;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -61,7 +109,10 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				DC0C67692F5B9591001E5BD4 /* CurrencyRates */,
+				DC0C67822F5BCA72001E5BD4 /* Views */,
+				DC0C67852F5BCAC0001E5BD4 /* ViewModels */,
+				DC0C67862F5BCACE001E5BD4 /* Models */,
+				DC0C67882F5CAD20001E5BD4 /* Resources */,
 			);
 			name = CurrencyRates;
 			packageProductDependencies = (
@@ -109,6 +160,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DC0C677E2F5BC838001E5BD4 /* Preview Assets.xcassets in Resources */,
+				DC0C677F2F5BC838001E5BD4 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,6 +172,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DC0C67812F5BC838001E5BD4 /* CurrencyRatesApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -255,6 +309,7 @@
 				DEVELOPMENT_TEAM = F97632FSK9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CurrencyRates/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -289,6 +344,7 @@
 				DEVELOPMENT_TEAM = F97632FSK9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CurrencyRates/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
