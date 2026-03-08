@@ -12,12 +12,12 @@ struct CurrencySheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedCurrency = "MXN"
     
-    let currencyItem : [CurrencyItem] =
-    [CurrencyItem(code: "ARS", flag: "ARS"),
-     CurrencyItem(code: "EURc", flag: "EURc"),
-     CurrencyItem(code: "COP", flag: "COP"),
-     CurrencyItem(code: "MXN", flag: "MXN"),
-     CurrencyItem(code: "BRL", flag: "BRL")]
+    let currencyItem : [Currency] =
+    [Currency(code: "ARS", flag: "ARS"),
+     Currency(code: "EURc", flag: "EURc"),
+     Currency(code: "COP", flag: "COP"),
+     Currency(code: "MXN", flag: "MXN"),
+     Currency(code: "BRL", flag: "BRL")]
     
     var body: some View {
         ZStack {

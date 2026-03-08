@@ -12,6 +12,20 @@ struct ExchangeCalculatorView: View {
     @State private var currencyAmount: String = "9.999"
     @State private var showCurrencySheet = false
     
+    @State private var state = ExchangeCalculatorViewState(
+        fromCurrency: .usd,
+        toCurrency: .mxn,
+        inputAmount: 1,
+        exchangeRate: ExchangeRate(
+            from: .usd,
+            to: .mxn,
+            rate: 18.4097))
+    
+    private var convertedAmountText: String {
+        let result = state.inputAmount * state.exchangeRate.rate
+        return result.formatted()
+    }
+    
     var body: some View {
         ZStack {
             Color.gray.opacity(0.1)
@@ -20,21 +34,28 @@ struct ExchangeCalculatorView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Exchange calculator")
                     .font(.messina(.bold, size: 30))
-
-                Text("1 USDc = 18.4097 MXN")
+               
+                Text("1 \(state.fromCurrency.code) = \(state.exchangeRate.rate) \(state.toCurrency.code)")
+                     
                     .foregroundStyle(.green)
                     .font(.messina(.semiBolt, size: 16))
                 
                 ZStack {
                     VStack(spacing: 16) {
-                        CurrencyInputRowView(currency: "USD", flag: "USD", text: $currencyAmount)
+                        CurrencyInputRowView(
+                            currency: state.fromCurrency.code,
+                            flag: state.fromCurrency.flag,
+                            text: $currencyAmount)
                         
-                        CurrencySelectionRowView(flag: "MXN", showCurrencySheet: $showCurrencySheet)
+                        CurrencySelectionRowView(
+                            currency: state.toCurrency.code,
+                            flag: state.toCurrency.flag,
+                            amount: convertedAmountText,
+                            showCurrencySheet: $showCurrencySheet)
                     }
                     
                     Button {
-                        // TODOO
-                        //add change logic
+                        swipeCurrency()
                     } label: {
                         Image(systemName: "arrow.down")
                             .font(.system(size: 12, weight: .bold))
@@ -55,12 +76,27 @@ struct ExchangeCalculatorView: View {
             .padding(.horizontal, 16)
             .padding(.top, 100)
         }
+        .onChange(of: currencyAmount) { _, newValue in
+            state.inputAmount = Decimal(string: newValue.replacingOccurrences(of: ",", with: ".")) ?? 0
+        }
+        
         .sheet(isPresented: $showCurrencySheet) {
             CurrencySheetView()
                 .presentationDetents([.height(406)])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
         }
+    }
+    
+    private func swipeCurrency() {
+        let oldCurrency = state.fromCurrency
+        state.fromCurrency = state.toCurrency
+        state.toCurrency = oldCurrency
+        
+        state.exchangeRate = ExchangeRate(
+            from: state.fromCurrency,
+            to: state.toCurrency,
+            rate: state.exchangeRate.rate)
     }
 }
 
