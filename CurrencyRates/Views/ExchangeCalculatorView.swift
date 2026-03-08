@@ -11,6 +11,7 @@ import SwiftUI
 struct ExchangeCalculatorView: View {
     @State private var currencyAmount: String = "9.999"
     @State private var showCurrencySheet = false
+    @State private var selectedCurrency: Currency = .mxn
     
     @State private var state = ExchangeCalculatorViewState(
         fromCurrency: .usd,
@@ -81,7 +82,9 @@ struct ExchangeCalculatorView: View {
         }
         
         .sheet(isPresented: $showCurrencySheet) {
-            CurrencySheetView()
+            CurrencySheetView(
+                selectedCurrency: $state.toCurrency,
+                hiddenCurrency: state.fromCurrency)
                 .presentationDetents([.height(406)])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)

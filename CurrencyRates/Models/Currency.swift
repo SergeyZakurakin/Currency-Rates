@@ -23,4 +23,8 @@ extension Currency {
     static let cop = Currency(code: "COP", flag: "COP")
     static let mxn =  Currency(code: "MXN", flag: "MXN")
     static let brl =  Currency(code: "BRL", flag: "BRL")
+    
+    static let all: [Currency] = [
+        .usd, .ars, .eur, .cop, .mxn, .brl
+    ]
 }
