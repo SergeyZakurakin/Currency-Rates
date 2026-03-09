@@ -9,7 +9,9 @@ import SwiftUI
 
 
 struct CurrencySelectionRowView: View {
+    let currency: String
     let flag: String
+    let amount: String
     @Binding var showCurrencySheet: Bool
     
     var body: some View {
@@ -31,7 +33,7 @@ struct CurrencySelectionRowView: View {
             }
             
             Spacer()
-            Text("$184,065.59")
+            Text(amount)
                 .font(.messina(.semiBolt, size: 16))
         }
         .padding()
@@ -46,5 +48,10 @@ struct CurrencySelectionRowView: View {
 
 #Preview {
     @Previewable @State var showCurrencySheet: Bool = false
-    CurrencySelectionRowView(flag: "MXN", showCurrencySheet: $showCurrencySheet)
+    
+    CurrencySelectionRowView(
+        currency: "MXN",
+        flag: "MXN",
+        amount: "18000",
+        showCurrencySheet: $showCurrencySheet)
 }

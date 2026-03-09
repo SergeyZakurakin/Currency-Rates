@@ -10,14 +10,15 @@ import SwiftUI
 // MARK: - Currency Selection Sheet
 struct CurrencySheetView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedCurrency = "MXN"
+    @Binding var selectedCurrency: Currency
     
-    let currencyItem : [CurrencyItem] =
-    [CurrencyItem(code: "ARS", flag: "ARS"),
-     CurrencyItem(code: "EURc", flag: "EURc"),
-     CurrencyItem(code: "COP", flag: "COP"),
-     CurrencyItem(code: "MXN", flag: "MXN"),
-     CurrencyItem(code: "BRL", flag: "BRL")]
+    let currencyItem : [Currency] = Currency.all
+    
+    let hiddenCurrency: Currency
+    
+    private var availableCurrencies: [Currency] {
+        currencyItem.filter { $0.code != hiddenCurrency.code }
+    }
     
     var body: some View {
         ZStack {
@@ -39,42 +40,57 @@ struct CurrencySheetView: View {
                     }
                 }
                 
-                VStack(spacing: 20) {
-                    ForEach(currencyItem) { item in
-                        HStack {
-                            Image(item.flag)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 24, height: 24)
-                                .padding(8)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(Color.gray.opacity(0.1))
-                                )
-                            
-                            Text(item.code)
-                                .font(.messina(.semiBolt, size: 16))
-                            
-                            Spacer()
-                            
-                            Image(systemName: selectedCurrency == item.code ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 20))
-                                .foregroundStyle(selectedCurrency == item.code ? .green : .gray)
+                ScrollView {
+                    VStack(spacing: 20) {
+                        ForEach(availableCurrencies) { item in
+                            HStack {
+                                Image(item.flag)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 24, height: 24)
+                                    .padding(8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .fill(Color.gray.opacity(0.1))
+                                    )
+                                
+                                Text(item.code)
+                                    .font(.messina(.semiBolt, size: 16))
+                                
+                                Spacer()
+                                
+                                Image(systemName: selectedCurrency.code == item.code ? "checkmark.circle.fill" : "circle")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(selectedCurrency.code == item.code ? .green : .gray)
+                            }
+                            .onTapGesture {
+                                selectedCurrency = item
+                                dismiss()
+                            }
                         }
                     }
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(Color.white)
+                    )
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(Color.white)
-                )
             }
+            .padding(.vertical, 20)
             .padding(.horizontal, 16)
         }
     }
 }
 
-
 #Preview {
-    CurrencySheetView()
+    CurrencySheetPreview()
+}
+
+private struct CurrencySheetPreview: View {
+    @State private var selectedCurrency: Currency = .mxn
+    @State private var hiddenCurrency: Currency = .usd
+
+    var body: some View {
+        CurrencySheetView(selectedCurrency: $selectedCurrency, hiddenCurrency: hiddenCurrency)
+    }
 }
