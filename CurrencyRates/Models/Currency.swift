@@ -14,12 +14,10 @@ struct Currency: Identifiable, Hashable {
     let flag: String
 }
 
-
 extension Currency {
-    
     static let usd = Currency(code: "USD", flag: "USD")
     static let ars = Currency(code: "ARS", flag: "ARS")
-    static let eur = Currency(code: "EURc", flag: "EURc")
+    static let eur = Currency(code: "EUR", flag: "EURc")
     static let cop = Currency(code: "COP", flag: "COP")
     static let mxn =  Currency(code: "MXN", flag: "MXN")
     static let brl =  Currency(code: "BRL", flag: "BRL")

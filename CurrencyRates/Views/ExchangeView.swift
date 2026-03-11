@@ -1,5 +1,5 @@
 //
-//  ExchangeCalculatorView.swift
+//  ExchangeView.swift
 //  CurrencyRates
 //
 //  Created by Sergey Zakurakin on 3/6/26.
@@ -8,7 +8,9 @@
 import SwiftUI
 
 // MARK: - Exchange Calculator Screen
-struct ExchangeCalculatorView: View {
+struct ExchangeView: View {
+    @StateObject private var vm = ExchangeViewModel()
+    
     @State private var currencyAmount: String = "9.999"
     @State private var showCurrencySheet = false
     @State private var selectedCurrency: Currency = .mxn
@@ -21,6 +23,10 @@ struct ExchangeCalculatorView: View {
             from: .usd,
             to: .mxn,
             rate: 18.4097))
+    
+    init(vm: ExchangeViewModel = ExchangeViewModel()) {
+           _vm = StateObject(wrappedValue: vm)
+       }
     
     private var convertedAmountText: String {
         let result = state.inputAmount * state.exchangeRate.rate
@@ -77,6 +83,12 @@ struct ExchangeCalculatorView: View {
             .padding(.horizontal, 16)
             .padding(.top, 100)
         }
+        
+        .task {
+                await vm.fetchRates()
+            
+        }
+        
         .onChange(of: currencyAmount) { _, newValue in
             state.inputAmount = Decimal(string: newValue.replacingOccurrences(of: ",", with: ".")) ?? 0
         }
@@ -104,7 +116,9 @@ struct ExchangeCalculatorView: View {
 }
 
 #Preview {
-    ExchangeCalculatorView()
+    ExchangeView(
+        vm: ExchangeViewModel(networkClient: MockNetworkClient())
+    )
 }
 
 

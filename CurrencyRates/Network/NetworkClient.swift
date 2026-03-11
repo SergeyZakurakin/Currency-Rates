@@ -7,50 +7,110 @@
 
 import Foundation
 
-protocol NetworkClientProtocol {
-    func fetchdata() async throws -> RatesResponse
+enum NetworkError: Error, LocalizedError {
+    
+    case badURL
+    case invalidResponse
+    case serverError(statusCode: Int)
+    case decodingError
+    case noData
+    
+    var errorDescription: String? {
+        switch self {
+        case .badURL:
+            return "Invalid URL"
+        case .invalidResponse:
+            return "Invalid server response"
+        case .serverError(let statusCode):
+            return "Server error: \(statusCode)"
+        case .decodingError:
+            return "Failed to decode server data"
+        case .noData:
+            return "No data received"
+        }
+    }
 }
 
+protocol NetworkClientProtocol {
+    func fetchData() async throws -> [Ticker]
+}
 
-class MockNetworkClient: NetworkClientProtocol {
-    func fetchdata() async throws -> RatesResponse {
-        RatesResponse(tickers: [
-            Ticker(currency: "MXN", price: 18.4097),
-            Ticker(currency: "ARS", price: 873.25)
-        ])
+final class MockNetworkClient: NetworkClientProtocol {
+    
+    func fetchData() async throws -> [Ticker] {
+        [
+            Ticker(
+                ask: "1459.23",
+                bid: "1454.19",
+                book: "usdc_ars"
+            ),
+            
+            Ticker(
+                ask: "3802.98",
+                bid: "3761.83",
+                book: "usdc_cop"
+            ),
+            
+            Ticker(
+                ask: "17.70",
+                bid: "17.69",
+                book: "usdc_mxn"
+            ),
+            
+            Ticker(
+                ask: "5.20",
+                bid: "5.15",
+                book: "usdc_brl"
+            )
+        ]
     }
 }
 
 final class NetworkClient: NetworkClientProtocol {
     
-    func fetchdata() async throws -> RatesResponse {
-        let url = "https://api.dolarapp.dev/v1/tickers?currencies=MXN,ARS"
+    private var urlString: String {
+        "https://api.dolarapp.dev/v1/tickers?currencies=MXN,ARS,USD,COP,BRL"
+    }
+    
+    func fetchData() async throws -> [Ticker] {
         
-        guard let url = URL(string: url) else {
-            throw URLError(.badURL)
+        guard let url = URL(string: urlString) else {
+            throw NetworkError.badURL
         }
         
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await URLSession.shared.data(from: url)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NetworkError.invalidResponse
+        }
+        
+        print("STATUS:", httpResponse.statusCode)
+        print("URL:", url.absoluteString)
+        print("BODY:", String(data: data, encoding: .utf8) ?? "empty")
+        
+        guard let httpResponse = response as? HTTPURLResponse,
+              (200...299).contains(httpResponse.statusCode) else {
+            throw NetworkError.serverError(statusCode: httpResponse.statusCode)
             
-            guard let httpResponse = response as? HTTPURLResponse,
-                  200...299 ~= httpResponse.statusCode else {
-                throw URLError(.badServerResponse)
-            }
-            return try JSONDecoder().decode(RatesResponse.self, from: data)
+        }
+        do {
+            let decoded = try JSONDecoder().decode([Ticker?].self, from: data)
+            return decoded.compactMap { $0 }
         } catch {
-            throw URLError(.badServerResponse)
+            throw NetworkError.decodingError
         }
     }
 }
+
 
 struct RatesResponse: Decodable {
     let tickers: [Ticker]
 }
 
 struct Ticker: Decodable {
-    let currency: String
-    let price: Decimal
+    let ask: String
+    let bid: String
+    let book: String
 }
 
 
