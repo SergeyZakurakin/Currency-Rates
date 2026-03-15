@@ -88,8 +88,7 @@ final class NetworkClient: NetworkClientProtocol {
         print("URL:", url.absoluteString)
         print("BODY:", String(data: data, encoding: .utf8) ?? "empty")
         
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200...299).contains(httpResponse.statusCode) else {
+        guard (200...299).contains(httpResponse.statusCode) else {
             throw NetworkError.serverError(statusCode: httpResponse.statusCode)
             
         }
