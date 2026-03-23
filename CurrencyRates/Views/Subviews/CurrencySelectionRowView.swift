@@ -11,8 +11,10 @@ import SwiftUI
 struct CurrencySelectionRowView: View {
     let currency: String
     let flag: String
-    let amount: String
+    @Binding var amountText: String
     @Binding var showCurrencySheet: Bool
+    let field: AmountField
+    let focusedField: FocusState<AmountField?>.Binding
     
     var body: some View {
         HStack {
@@ -22,7 +24,7 @@ struct CurrencySelectionRowView: View {
                 .frame(width: 24, height: 24)
                 .clipShape(Circle())
             
-            Text("MXN")
+            Text(currency)
                 .font(.messina(.semiBolt, size: 16))
             
             Button {
@@ -33,7 +35,7 @@ struct CurrencySelectionRowView: View {
             }
             
             Spacer()
-            Text(amount)
+            Text(amountText)
                 .font(.messina(.semiBolt, size: 16))
         }
         .padding()
@@ -47,11 +49,26 @@ struct CurrencySelectionRowView: View {
 }
 
 #Preview {
-    @Previewable @State var showCurrencySheet: Bool = false
+    CurrencySelectionRowPreview()
+}
+
+private struct CurrencySelectionRowPreview: View {
     
-    CurrencySelectionRowView(
-        currency: "MXN",
-        flag: "MXN",
-        amount: "18000",
-        showCurrencySheet: $showCurrencySheet)
+    @State private var showCurrencySheet: Bool = false
+    @State private var amountText: String = "18000"
+    
+    @FocusState private var focusedField: AmountField?
+    
+    var body: some View {
+        CurrencySelectionRowView(
+            currency: "MXN",
+            flag: "MXN",
+            amountText: $amountText,
+            showCurrencySheet: $showCurrencySheet,
+            field: .to,
+            focusedField: $focusedField
+        )
+        .padding()
+        .background(Color.gray.opacity(0.1))
+    }
 }

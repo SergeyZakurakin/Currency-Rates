@@ -7,30 +7,24 @@
 
 import SwiftUI
 
+enum AmountField: Hashable {
+    case from
+    case to
+}
+
 // MARK: - Exchange Calculator Screen
+@MainActor
 struct ExchangeView: View {
-    @StateObject private var vm = ExchangeViewModel()
-    
-    @State private var currencyAmount: String = "9.999"
+    @State private var currencyAmount: String = "1"
     @State private var showCurrencySheet = false
-    @State private var selectedCurrency: Currency = .mxn
+    //    @State private var selectedCurrency: Currency = .mxn
     
-    @State private var state = ExchangeCalculatorViewState(
-        fromCurrency: .usd,
-        toCurrency: .mxn,
-        inputAmount: 1,
-        exchangeRate: ExchangeRate(
-            from: .usd,
-            to: .mxn,
-            rate: 18.4097))
+    @StateObject private var vm: ExchangeViewModel
     
-    init(vm: ExchangeViewModel = ExchangeViewModel()) {
-           _vm = StateObject(wrappedValue: vm)
-       }
+    @FocusState private var focusedField: AmountField?
     
-    private var convertedAmountText: String {
-        let result = state.inputAmount * state.exchangeRate.rate
-        return result.formatted()
+    init(vm: ExchangeViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? ExchangeViewModel())
     }
     
     var body: some View {
@@ -41,28 +35,41 @@ struct ExchangeView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Exchange calculator")
                     .font(.messina(.bold, size: 30))
-               
-                Text("1 \(state.fromCurrency.code) = \(state.exchangeRate.rate) \(state.toCurrency.code)")
-                     
+                
+                Text(vm.textRate)
                     .foregroundStyle(.green)
                     .font(.messina(.semiBolt, size: 16))
                 
                 ZStack {
                     VStack(spacing: 16) {
                         CurrencyInputRowView(
-                            currency: state.fromCurrency.code,
-                            flag: state.fromCurrency.flag,
-                            text: $currencyAmount)
+                            currency: vm.state.fromCurrency.code,
+                            flag: vm.state.fromCurrency.flag,
+                            amountText: $vm.fromAmountText,
+                            field: .from,
+                            focusedField: $focusedField
+                        )
+                        .onChange(of: vm.fromAmountText) { _, newValue in
+                            guard focusedField == .from else { return }
+                            vm.updateFromAmount(from: newValue)
+                        }
                         
                         CurrencySelectionRowView(
-                            currency: state.toCurrency.code,
-                            flag: state.toCurrency.flag,
-                            amount: convertedAmountText,
-                            showCurrencySheet: $showCurrencySheet)
+                            currency: vm.state.toCurrency.code,
+                            flag: vm.state.toCurrency.flag,
+                            amountText: $vm.toAmountText,
+                            showCurrencySheet: $showCurrencySheet,
+                            field: .to,
+                            focusedField: $focusedField
+                        )
+                        .onChange(of: vm.toAmountText) { _, newValue in
+                            guard focusedField == .to else { return }
+                            vm.updateToAmount(from: newValue)
+                        }
                     }
                     
                     Button {
-                        swipeCurrency()
+                        vm.swapCurrencies()
                     } label: {
                         Image(systemName: "arrow.down")
                             .font(.system(size: 12, weight: .bold))
@@ -85,33 +92,25 @@ struct ExchangeView: View {
         }
         
         .task {
-                await vm.fetchRates()
-            
+            await vm.fetchRates()
         }
         
-        .onChange(of: currencyAmount) { _, newValue in
-            state.inputAmount = Decimal(string: newValue.replacingOccurrences(of: ",", with: ".")) ?? 0
+        
+        .onChange(of: vm.state.fromCurrency) { _, _ in
+            vm.updateExchangeRate()
+        }
+        .onChange(of: vm.state.toCurrency) { _, _ in
+            vm.updateExchangeRate()
         }
         
         .sheet(isPresented: $showCurrencySheet) {
             CurrencySheetView(
-                selectedCurrency: $state.toCurrency,
-                hiddenCurrency: state.fromCurrency)
-                .presentationDetents([.height(406)])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(32)
+                selectedCurrency: $vm.state.toCurrency,
+                hiddenCurrency: vm.state.fromCurrency)
+            .presentationDetents([.height(406)])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(32)
         }
-    }
-    
-    private func swipeCurrency() {
-        let oldCurrency = state.fromCurrency
-        state.fromCurrency = state.toCurrency
-        state.toCurrency = oldCurrency
-        
-        state.exchangeRate = ExchangeRate(
-            from: state.fromCurrency,
-            to: state.toCurrency,
-            rate: state.exchangeRate.rate)
     }
 }
 
